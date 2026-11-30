@@ -1,4 +1,4 @@
-# SpecMine Empirical Study — Reproduction Guide (Phase 1–3)
+# SpecMine Empirical Study — Reproduction Guide (Phase 1–4)
 
 > **Reproduction status:** This README documents the team's intended execution workflow. Commands and output filenames must be checked against the submitted scripts and actual generated files. There is **no verified one-command runner**: run each script separately. Items labeled **pending verification** must not be represented as completed experiments.
 
@@ -15,7 +15,9 @@ This observational study examines 14 automatically extracted specification-conte
 
 ## 2. Dataset and provenance
 
-Download the SpecMine dataset from the team's recorded Zenodo source: <https://zenodo.org/records/22102780>. Confirm the precise dataset version, record, licensing, and checksums against the actual files before final submission. Store the following **five** files under `data/` with these exact names:
+Download the SpecMine dataset from the team's recorded Zenodo source: <https://zenodo.org/records/22102780>. Confirm the precise dataset version, record, licensing, and checksums against the actual files before final submission. 
+
+Store the following **five** files under `data/` with these exact names:
 
 | File | Purpose | Previously observed rows (verify locally) |
 |---|---|---:|
@@ -24,8 +26,6 @@ Download the SpecMine dataset from the team's recorded Zenodo source: <https://z
 | `spec_file_commits.parquet` | Recorded specification commit history | 780,335 |
 | `pull_requests.parquet` | PR metadata and outcomes | 5,992 |
 | `pr_files.parquet` | PR-file records | 348,141 |
-
-Do not commit large datasets or private credentials unless redistribution is permitted. Historical content retrieval uses GitHub and is optional for the **core** RQ1/RQ2 analysis.
 
 ## 3. Repository layout
 
@@ -46,39 +46,77 @@ ssw625-SpecMine-Study/
 │   ├── 09_retrieve_historical_specs.py
 │   ├── 10_historical_features.py
 │   ├── 11_statistical_robustness.py
-│   ├── 12_prepare_manual_audit.py       # Phase 3; verify filename
-│   ├── 13_analyze_manual_audit.py       # Phase 3; verify filename
+│   ├── 12_prepare_manual_audit.py       
+│   ├── 13_analyze_manual_audit.py       
 │   ├── 14_timing_sensitivity.py
-│   ├── 15_matching_coverage.py          # Phase 3; verify presence
-│   └── 16_interpretation_review.py      # Phase 3; verify presence
+│   ├── 15_matching_coverage.py          
+│   └── 16_interpretation_review.py      
+│   ├── 17_collect_manual_audit_evidence.py
+│   ├── 18_finalize_manual_audit.py
+│   ├── 19_complete_audit_documentation.py
+│   └── 20_matching_coverage_sensitivity.py
+|   └── 21_ablation_study.py
 └── results/
     ├── tables/                    # Core analysis and audit outputs
     ├── figures/                   # Generated plots
     ├── manual_audit/              # Manual-review worksheet and analysis
-    └── phase3/                    # Sensitivity and interpretation outputs
+    ├── phase3/
+    │   ├── ablation_baseline_results.csv
+    │   ├── ablation_category_results.csv
+    │   ├── ablation_signal_results.csv
+    │   ├── ablation_fold_results.csv
+    │   └── ablation_fold_audit.csv                   # Sensitivity and interpretation outputs
+        │   ...
+
 ```
 
 The structure lists expected artifacts, **not a verified inventory**. Some Phase 3 scripts were prepared separately; ensure they are actually included before publishing this layout.
 
 ## 4. Environment setup (Windows PowerShell)
 
-From the project root:
+Recorded Python: 3.13.7; 21 pinned packages in requirements.txt.
 
-```powershell
-python --version
+Windows PowerShell:
+
+```bash
+
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install pandas numpy pyarrow matplotlib requests
+python -m pip install -r requirements.txt
+
+```
+
+macOS/Linux (use Python 3.13.7):
+
+```bash
+
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+
+```
+
+Verification:
+
+```bash
+
+python --version
+python -m pip check
+python -m compileall -q scripts
+python -c "import pandas, numpy, pyarrow, matplotlib, requests, scipy, seaborn, sklearn; print('All imports successful')"
+
 ```
 
 These are the packages identified in the existing workflow; additional imports may require packages not listed here. Create a tested, pinned `requirements.txt` for a reproducible release. To capture your environment for review:
 
 ```powershell
+
 python -m pip freeze > environment_snapshot.txt
 python -m compileall -q scripts
+
 ```
 
-If activation is blocked, invoke `.venv\Scripts\python.exe` instead of `python`. Never commit `.env`, `GITHUB_TOKEN`, or secrets.
+If activation is blocked, invoke `.venv\Scripts\python.exe` instead of `python`.
 
 ## 5. Run scripts individually — core study
 
@@ -108,7 +146,11 @@ Expected core artifacts (confirm actual filenames against the code):
 | `results/tables/rq2_pr_level_data.csv` | One row per matched PR; input to Phase 3 sensitivity |
 | `results/figures/` | Plots; inspect actual names |
 
-**Previously recorded matching audit:** 30,107 PR specification-file entries; 22,756 matched; 7,351 unmatched; 16,150 distinct matched specs; 5,725 distinct matched PRs. These figures come from prior runs and must be reproduced and checked. An additional ambiguous-mapping census was recorded; distinguish its counting unit from PR spec-file entries rather than adding the numbers together.
+**Previously recorded matching audit:** 30,107 PR specification-file entries; 22,756 matched; 7,351 unmatched; 16,150 distinct matched specs; Retain recorded matching counts. 
+
+Add checkpoints: 576 repositories; 4,638 / 5,725 code-changing PRs (81.01%). Table 3: use rq2_associations.csv, median_code_files, calculated from n_code_outside only among touches_code = 1. 
+
+Do not substitute n_code_files. Retain the 14 signal definitions.
 
 ## 6. Signals and outcome definitions
 
@@ -136,23 +178,34 @@ python scripts/11_statistical_robustness.py
 
 - Script 09 retrieves a **pilot sample** of historical GitHub file versions (earlier configuration: `MAX_RECORDS = 50`); it does **not** reconstruct the complete dataset. Internet access and GitHub availability/rate limits can affect results. Where supported by the script, provide `GITHUB_TOKEN` as an environment variable.
 - Script 10 uses exploratory historical feature rules; they are **not validated as equivalent** to SpecMine's original feature extractor. Differences are not automatically detector errors.
-- Script 11's bootstrap count was originally 100; a later suggested configuration was 200. **Check the actual `N_BOOTSTRAP`, random seed, and resampling unit in the submitted source and record the configuration used for each output.** A larger repetition count alone does not make resampling repository-aware.
+- Script 11's bootstrap count was originally 100
+ **Check the actual `N_BOOTSTRAP`, random seed, and resampling unit in the submitted source and record the configuration used for each output.** A larger repetition count alone does not make resampling repository-aware.
 - Previously named outputs include `historical_version_audit.csv`, `historical_retrieval_results.csv`, `historical_feature_agreement.csv`, `rq2_robustness_results.csv`, and `rq2_timing_sensitivity.csv` under `results/tables/`; verify their actual paths.
 
 ### Historical timing caveat
 
 Earlier timing audit counts among 22,756 matched entries: 7,408 captured-last-commit-before-PR, 6,451 existed-before-PR-with-later-edits, 8,895 first-recorded-after-PR, and 2 inconsistent dates. Recorded historical pre-PR commits existed for 13,519 entries. A separate check flagged 341 discrepancies between file-level pre-PR classifications and recorded historical first commits. These are **timing-definition discrepancies**, not proven dataset errors. Pre-PR file existence does **not** show that today's extracted signal was present before coding began.
 
-## 8. Phase 3: Manual audit (Scripts 12–13)
+## 8. Phase 3: Manual audit (Scripts 12, 17-19, 13)
 
-```powershell
+```bash
+
 python scripts/12_prepare_manual_audit.py
-# Inspect actual specification content and historical versions manually.
-# Record reviewer judgments and evidence in the generated CSV.
-python scripts/13_analyze_manual_audit.py
+python scripts/17_collect_manual_audit_evidence.py
+
 ```
 
-Previously prepared worksheet: `results/manual_audit/manual_audit_template.csv` with **40 candidate records**. Earlier review covered only five preliminary judgments: three provisional true positives, one provisional false negative, one unresolved case; the remaining 35 were pending. **No complete 40-case validation or confirmed detector accuracy may be claimed.**
+[Human review: preserve reviewed CSV; inspect file/commit and evidence. Do not overwrite existing judgments.]
+
+```bash
+
+python scripts/18_finalize_manual_audit.py
+python scripts/19_complete_audit_documentation.py --reviewer "SSW625-GRP" --confirm-all-reviewed
+python scripts/13_analyze_manual_audit.py
+
+```
+
+[Confirmation flag only after actual review; --force on Script 18 only if intentionally replacing reviewed records.]
 
 For each reviewed case, record PR URL/ID, file path, inspected commit or SHA, extracted signal, manual classification, quoted evidence location, reviewer notes, and whether the inspected version matches the feature extraction target. True/false positive/negative labels require comparable versions and definitions. Report unresolved examples transparently.
 
@@ -181,19 +234,44 @@ results/phase3/timing_sensitivity_rq2.csv
 
 The **submitted Scripts 14 and 16 (verified together on the bundled data)** use population labels `all_matched`, `all_specs_pre_pr_history`, and `all_specs_consistent_pre_pr_history`. Script 14 emits `rate_present`, `rate_absent`, `rate_difference`, `median_files_present_code_changing`, and `median_files_absent_code_changing`. Script 16 expects these exact names. An older `results/tables/timing_sensitivity_rq2.csv` uses a different schema (`rate_difference_present_minus_absent` and population labels without `_history`); do not substitute that older file for the regenerated `results/phase3/timing_sensitivity_rq2.csv`.
 
-The conservative restrictions require **all matched specs for a PR** to satisfy the historical criterion. Earlier results reported 5,725 PRs in the full population, 2,234 in the pre-PR-history subset, and 1,906 in the consistent-history subset; recheck against your own generated summary. These are **sensitivity subsets**, not proof of historical feature availability or causal ordering.
+Recorded checkpoints:
 
-## 10. Phase 3: Matching coverage (Script 15)
+| Population | PRs | Code-changing PRs | Rate |
 
-Run after the core matching output exists:
+|---|---:|---:|---:|
 
-```powershell
+| all_matched | 5725 | 4638 | 81.01% |
+
+| all_specs_pre_pr_history | 2234 | 1840 | 82.36% |
+
+| all_specs_consistent_pre_pr_history | 1906 | 1561 | 81.90% |
+
+42 comparisons; retain existing schema compatibility warning for Script 16.
+
+## 10. Matching coverage and sensitivity (Scripts 15 and 20)
+
+```bash
+
 python scripts/15_matching_coverage.py
+python scripts/20_matching_coverage_sensitivity.py
+
 ```
 
-Intended output: `results/phase3/matching_coverage_by_pr.csv`.
+Inputs to Script 20:
 
-The supplied draft categorizes PRs as `complete_match`, `partial_match`, or `no_match` using `pr_files.parquet` and `results/tables/spec_pr_analysis_sample.csv`. **Verify that the actual file schemas contain the expected `is_spec`, `file_path`, and PR-key columns** before running. The first coverage table is diagnostic only; to establish RQ2 matching sensitivity, recompute the signal comparisons on complete-match PRs and compare with the original population. **That final comparison remains pending verification.**
+results/tables/rq2_pr_level_data.csv
+
+results/phase3/matching_coverage_by_pr.csv
+
+Outputs in results/phase3/:
+
+matching_coverage_sensitivity_rq2.csv
+matching_coverage_signal_comparison.csv
+matching_coverage_population_summary.csv
+
+Coverage: 3971 complete, 1754 partial, 262 no match (5987 PRs).
+Sensitivity: 5725 full vs 3971 complete; 28 comparisons.
+Code-changing: 4638 (81.01%) vs 3170 (79.83%).
 
 ## 11. Phase 3: Interpretation review (Script 16)
 
@@ -228,7 +306,39 @@ The Phase 3 report should include **implementation-grounded** diagrams explainin
 
 The diagrams are maintained as separate figure artifacts or embedded in the Phase 3 document. **Check each arrow and exclusion rule against actual code**; do not present a proposed diagram as verified implementation. Export diagrams to `results/figures/` or another clearly documented folder, and label them consistently in the report.
 
-## 13. Related work, validity, and interpretation boundaries
+## 13. Paper to Code
+
+| Paper result | Script | Artifact |
+
+|---|---|---|
+
+| Dataset | 01 | dataset_schema.txt |
+
+| Matching | 02 | spec_pr_match_audit.csv |
+
+| Table 2 | 04 | rq1_signal_frequencies.csv |
+
+| Table 3 | 05 | rq2_associations.csv |
+
+| Core figures | 05, 07 | results/figures/ |
+
+| Historical timing | 08 | historical_version_audit.csv |
+
+| Historical agreement | 10 | historical_feature_agreement.csv |
+
+| Bootstrap | 11 | rq2_robustness_results.csv |
+
+| Table 4 and signal timing | 14 | timing_sensitivity_populations.csv; timing_sensitivity_rq2.csv |
+
+| Coverage | 15 | matching_coverage_by_pr.csv |
+
+| Interpretation | 16 | interpretation_review.csv |
+
+| Manual audit | 12, 13, 17–19 | results/manual_audit/ |
+
+| Matching sensitivity | 20 | matching_coverage_sensitivity_rq2.csv |
+
+## 14. Related work, validity, and interpretation boundaries
 
 The report's Related Work comparison should record for each cited study: bibliographic reference, objective, dataset, method, principal findings, limitations, and difference from this study. **Verify claims against the original papers**; an unverified thematic summary is not a literature review.
 
@@ -243,7 +353,7 @@ Four required validity categories:
 
 Report associations, denominators, uncertainty, and sensitivity checks. **Do not assert causation, lower defect rates, faster delivery, or smoother implementation without measuring those outcomes.**
 
-## 14. Reproducibility and quality checks
+## 15. Reproducibility and quality checks
 
 ```powershell
 # Check syntax only; this does not execute experiments.
@@ -267,7 +377,42 @@ Before submission, independently verify:
 - The report includes inspected evidence, three white-box diagrams, Related Work comparison, four validity categories, conclusions, and future work.
 - Source-code reproduction is **tested**, not inferred from syntax checks alone.
 
-## 15. Troubleshooting
+# 16. Ablation Study
+
+| Parameter | Configuration |
+|---|---|
+| Input | results/tables/rq2_pr_level_data.csv |
+| Input generator | Script 05 |
+| Population | 5725 PRs |
+| Repositories| 576 | 
+| Features| 14 binary specification signals | 
+| Outcome	| code_changed, verified against touches_code | 
+| Model | L2-regularized logistic regression | 
+| Solver | lbfgs | 
+| Regularization parameter| C = 1.0 | 
+| Maximum iterations| 1,000 | 
+| Validation | StratifiedGroupKFold | 
+| Grouping | Repository name | 
+| Folds	| 5 | 
+| Random seed | 42 | 
+| Classification threshold | 0.5 | 
+| Configurations	| 19 | 
+| Total fold evaluations | 95 |
+
+**checkpoints**
+
+| Measurement | Expected result |
+|---|---|
+| Ablation input PRs	| 5725 | 
+| Ablation repositories	| 576 | 
+| Ablation features	| 14 | 
+| Ablation configurations	| 19 | 
+| Repository-grouped folds	| 5 | 
+| Fold evaluations	| 95 | 
+| Category ablations	| 3 | 
+| Individual signal ablations	| 14 | 
+
+## 17. Troubleshooting
 
 | Symptom | Check |
 |---|---|
@@ -279,9 +424,15 @@ Before submission, independently verify:
 | GitHub retrieval fails or returns incomplete results | Check network access, rate limits, token permissions, and pilot sample size. |
 | Output differs from reported numbers | Record dataset version, input hashes, code revision, parameters, and any filtering changes before interpreting differences. |
 
-## 16. Known limitations and outstanding work
+## 18. Known limitations and outstanding work
 
-- Full manual validation remains incomplete; preliminary labels are not established accuracy estimates.
-- Historical feature extraction is a pilot and not demonstrated equivalent to the source extractor.
-- Timing restrictions do not establish that signals preceded implementation.
-- The complete-match RQ2 sensitivity comparison remains pending. The repository-bootstrap configuration and generated robustness output should be checked together before final reporting.
+- Manual audit: 40 provisional judgments.
+- Bootstrap: 100 replicates, not the larger recommended run.
+- Historical extraction: pilot; extractor equivalence unestablished.
+- Matching sensitivity: completed; does not eliminate selection bias.
+- Ablation measures predictive contribution, not causal effects.
+- Only one model family and one fixed validation configuration were evaluated.
+- Model hyperparameters were not optimized.
+- Performance differences are descriptive and not statistical significance tests.
+- Captured specification characteristics may not have existed before implementation.
+- Predictive performance across held-out repositories does not invalidate the descriptive RQ2 associations.
