@@ -1,7 +1,5 @@
 # SpecMine Empirical Study — Reproduction Guide (Phase 1–4)
 
-> **Reproduction status:** This README documents the team's intended execution workflow. Commands and output filenames must be checked against the submitted scripts and actual generated files. There is **no verified one-command runner**: run each script separately. Items labeled **pending verification** must not be represented as completed experiments.
-
 ## 1. Study scope and research questions
 
 **Study title:** *Do Complete and Verifiable Software Specifications Lead to Smoother Spec-to-Code Implementation? An Empirical Study Using SpecMine*
@@ -59,6 +57,8 @@ ssw625-SpecMine-Study/
 └── results/
     ├── tables/                       # Core analysis and audit outputs
     ├── figures/                      # Generated plots
+    │   ├── ablation_category_comparison.png
+    │   └── ablation_signal_comparison.png
     ├── manual_audit/                 # Manual-review worksheet and analysis
     ├── phase3/
     │   ├── ablation_baseline_results.csv
@@ -319,6 +319,12 @@ The diagrams are maintained as separate figure artifacts or embedded in the Phas
 | Interpretation | 16 | `interpretation_review.csv` |
 | Manual audit | 12, 13, 17–19 | `results/manual_audit/` |
 | Matching sensitivity | 20 | `matching_coverage_sensitivity_rq2.csv` |
+| Ablation configuration summaries | 21 | `ablation_baseline_results.csv` |
+| Category ablation | 21 | `ablation_category_results.csv` |
+| Individual signal ablation | 21 | `ablation_signal_results.csv` |
+| Fold-level evaluation | 21 | `ablation_fold_results.csv` |
+| Repository separation audit | 21 | `ablation_fold_audit.csv` |
+| Ablation figures | 21 | `ablation_*_comparison.png` |
 
 ## 14. Related work, validity, and interpretation boundaries
 
@@ -393,6 +399,82 @@ Before submission, independently verify:
 | Fold evaluations | 95 |
 | Category ablations | 3 |
 | Individual signal ablations | 14 |
+
+### 16.1 Execution and prerequisites
+
+- Complete Script 05 and retain `results/tables/rq2_pr_level_data.csv`.
+- Install scikit-learn using the pinned `requirements.txt` in the active environment. Verify the installed version with `python -m pip show scikit-learn`.
+- Run from the project root:
+
+```bash
+python scripts/21_ablation_study.py
+```
+
+### 16.2 Experiment configurations
+
+| Configuration | Retained features | Experiments |
+|---|---:|---:|
+| Full model | 14 | 1 |
+| Null baseline | 0 | 1 |
+| Without completeness | 8 | 1 |
+| Without verifiability | 10 | 1 |
+| Without unresolved information | 10 | 1 |
+| Individual signal removal | 13 | 14 |
+| Total | — | 19 |
+
+### 16.3 Validation and metrics
+
+- Identical five shuffled stratified repository-grouped folds for every configuration; repository names are stripped and lowercased before grouping.
+- No training/test repository overlap within a fold; both outcome classes required in each partition.
+- Null baseline: constant probability equal to the training fold's code-change prevalence.
+- Metrics: ROC-AUC, average precision, balanced accuracy (threshold 0.5), and log loss.
+- Outputs include unweighted fold means, sample standard deviations and paired differences relative to the full model.
+- Difference convention: reduced model minus full model. Positive ROC-AUC differences indicate improved discrimination after removal; negative log-loss differences indicate improved probability estimates.
+
+### 16.4 Generated artifacts
+
+| Output path | Purpose |
+|---|---|
+| `results/phase3/ablation_baseline_results.csv` | All 19 configuration summaries |
+| `results/phase3/ablation_category_results.csv` | Three category ablations |
+| `results/phase3/ablation_signal_results.csv` | Fourteen individual ablations |
+| `results/phase3/ablation_fold_results.csv` | 95 fold evaluations and paired differences |
+| `results/phase3/ablation_fold_audit.csv` | Fold sizes, repository counts and outcome prevalence |
+| `results/figures/ablation_category_comparison.png` | Category-level ROC-AUC differences |
+| `results/figures/ablation_signal_comparison.png` | Individual signal ROC-AUC differences |
+
+### 16.5 Recorded numerical checkpoints
+
+Reference results from the supplied ablation CSVs; verify against the submitted environment and local execution.
+
+| Configuration | Mean ROC-AUC | Mean average precision | Mean balanced accuracy | Mean log loss |
+|---|---:|---:|---:|---:|
+| `full` | 0.4746 | 0.7976 | 0.5008 | 0.4987 |
+| `null` | 0.5000 | 0.8101 | 0.5000 | 0.4860 |
+| `without_completeness` | 0.4646 | 0.7972 | 0.5001 | 0.4952 |
+| `without_verifiability` | 0.4838 | 0.7993 | 0.4998 | 0.4942 |
+| `without_unresolved` | 0.4946 | 0.8079 | 0.5018 | 0.4951 |
+
+Individual signal checkpoints (mean ROC-AUC difference, reduced minus full):
+
+| Removed signal | Difference |
+|---|---:|
+| `has_requirements` | +0.00537 |
+| `has_purpose` | -0.00116 |
+| `has_dependencies` | +0.00371 |
+| `has_non_goals` | -0.01596 |
+| `has_out_of_scope` | -0.01304 |
+| `has_edge_cases` | +0.02318 |
+| `has_acceptance_criteria` | +0.00470 |
+| `has_success_criteria` | -0.00586 |
+| `has_gherkin` | +0.00935 |
+| `n_scenario_blocks` | -0.00082 |
+| `n_todo` | +0.00007 |
+| `has_open_questions` | +0.00444 |
+| `n_needs_clarification` | -0.00038 |
+| `has_unfilled_placeholder` | -0.00050 |
+
+Interpretation boundaries: exploratory feature contribution only; no causal or prospective prediction claim. The full model and all feature-removal configurations have mean ROC-AUC below 0.5 in the recorded run. The original descriptive RQ2 associations remain separate from these predictive evaluations.
 
 ## 17. Troubleshooting
 
