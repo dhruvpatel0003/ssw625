@@ -1,0 +1,41 @@
+﻿audit_id,classification,pending
+MA-001,TP,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date
+MA-002,FN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date
+MA-003,TP,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-004,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-005,TP,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date
+MA-006,FN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-007,FP,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-008,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-009,TP,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-010,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-011,FP,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-012,FN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-013,TP,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date
+MA-014,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-015,TP,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date
+MA-016,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-017,TP,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date
+MA-018,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-019,TP,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date
+MA-020,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-021,TP,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-022,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-023,TP,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-024,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-025,TP,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date
+MA-026,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-027,TP,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date
+MA-028,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-029,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-030,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-031,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-032,FN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-033,FN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-034,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-035,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-036,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-037,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-038,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-039,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
+MA-040,TN,manual_match_valid; spec_version_reviewed; evidence_url; evidence_excerpt; human_review_date; reconcile proposed evidence with manual judgment
