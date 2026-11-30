@@ -46,22 +46,28 @@ ssw625-SpecMine-Study/
 │   ├── 09_retrieve_historical_specs.py
 │   ├── 10_historical_features.py
 │   ├── 11_statistical_robustness.py
-│   ├── 12_prepare_manual_audit.py       # Phase 3; verify filename
-│   ├── 13_analyze_manual_audit.py       # Phase 3; verify filename
+│   ├── 12_prepare_manual_audit.py       
+│   ├── 13_analyze_manual_audit.py       
 │   ├── 14_timing_sensitivity.py
-│   ├── 15_matching_coverage.py          # Phase 3; verify presence
-│   └── 16_interpretation_review.py      # Phase 3; verify presence
-│   ├── 16_interpretation_review.py
+│   ├── 15_matching_coverage.py          
+│   └── 16_interpretation_review.py      
 │   ├── 17_collect_manual_audit_evidence.py
 │   ├── 18_finalize_manual_audit.py
 │   ├── 19_complete_audit_documentation.py
-
 │   └── 20_matching_coverage_sensitivity.py
+|   └── 21_ablation_study.py
 └── results/
     ├── tables/                    # Core analysis and audit outputs
     ├── figures/                   # Generated plots
     ├── manual_audit/              # Manual-review worksheet and analysis
-    └── phase3/                    # Sensitivity and interpretation outputs
+    ├── phase3/
+    │   ├── ablation_baseline_results.csv
+    │   ├── ablation_category_results.csv
+    │   ├── ablation_signal_results.csv
+    │   ├── ablation_fold_results.csv
+    │   └── ablation_fold_audit.csv                   # Sensitivity and interpretation outputs
+        │   ...
+
 ```
 
 The structure lists expected artifacts, **not a verified inventory**. Some Phase 3 scripts were prepared separately; ensure they are actually included before publishing this layout.
@@ -97,7 +103,7 @@ Verification:
 python --version
 python -m pip check
 python -m compileall -q scripts
-python -c "import pandas, numpy, pyarrow, matplotlib, requests, scipy, seaborn"
+python -c "import pandas, numpy, pyarrow, matplotlib, requests, scipy, seaborn, sklearn; print('All imports successful')"
 
 ```
 
@@ -371,7 +377,42 @@ Before submission, independently verify:
 - The report includes inspected evidence, three white-box diagrams, Related Work comparison, four validity categories, conclusions, and future work.
 - Source-code reproduction is **tested**, not inferred from syntax checks alone.
 
-## 16. Troubleshooting
+# 16. Ablation Study
+
+| Parameter | Configuration |
+|---|---|
+| Input | results/tables/rq2_pr_level_data.csv |
+| Input generator | Script 05 |
+| Population | 5725 PRs |
+| Repositories| 576 | 
+| Features| 14 binary specification signals | 
+| Outcome	| code_changed, verified against touches_code | 
+| Model | L2-regularized logistic regression | 
+| Solver | lbfgs | 
+| Regularization parameter| C = 1.0 | 
+| Maximum iterations| 1,000 | 
+| Validation | StratifiedGroupKFold | 
+| Grouping | Repository name | 
+| Folds	| 5 | 
+| Random seed | 42 | 
+| Classification threshold | 0.5 | 
+| Configurations	| 19 | 
+| Total fold evaluations | 95 |
+
+**checkpoints**
+
+| Measurement | Expected result |
+|---|---|
+| Ablation input PRs	| 5725 | 
+| Ablation repositories	| 576 | 
+| Ablation features	| 14 | 
+| Ablation configurations	| 19 | 
+| Repository-grouped folds	| 5 | 
+| Fold evaluations	| 95 | 
+| Category ablations	| 3 | 
+| Individual signal ablations	| 14 | 
+
+## 17. Troubleshooting
 
 | Symptom | Check |
 |---|---|
@@ -383,9 +424,15 @@ Before submission, independently verify:
 | GitHub retrieval fails or returns incomplete results | Check network access, rate limits, token permissions, and pilot sample size. |
 | Output differs from reported numbers | Record dataset version, input hashes, code revision, parameters, and any filtering changes before interpreting differences. |
 
-## 17. Known limitations and outstanding work
+## 18. Known limitations and outstanding work
 
 - Manual audit: 40 provisional judgments.
 - Bootstrap: 100 replicates, not the larger recommended run.
 - Historical extraction: pilot; extractor equivalence unestablished.
 - Matching sensitivity: completed; does not eliminate selection bias.
+- Ablation measures predictive contribution, not causal effects.
+- Only one model family and one fixed validation configuration were evaluated.
+- Model hyperparameters were not optimized.
+- Performance differences are descriptive and not statistical significance tests.
+- Captured specification characteristics may not have existed before implementation.
+- Predictive performance across held-out repositories does not invalidate the descriptive RQ2 associations.

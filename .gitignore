@@ -98,6 +98,14 @@ results/phase3/matching_coverage_by_pr.csv
 !results/phase3/matching_coverage_sensitivity_rq2.csv
 !results/phase3/matching_coverage_population_summary.csv
 !results/phase3/matching_coverage_signal_comparison.csv
+# Phase 4 feature ablation study
+!results/phase3/ablation_baseline_results.csv
+!results/phase3/ablation_category_results.csv
+!results/phase3/ablation_signal_results.csv
+!results/phase3/ablation_fold_results.csv
+!results/phase3/ablation_fold_audit.csv
+!results/figures/ablation_category_comparison.png
+!results/figures/ablation_signal_comparison.png
 
 # ------------------------------------------------------------
 # 8. Research figures
@@ -143,9 +151,6 @@ Desktop.ini
 
 # Raw manual audit evidence
 /results/manual_audit/evidence_collection/*.txt
-
-#For temporary.
-/results/tables/SIT/
 
 # ------------------------------------------------------------
 # End of configuration
