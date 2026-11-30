@@ -46,27 +46,27 @@ ssw625-SpecMine-Study/
 │   ├── 09_retrieve_historical_specs.py
 │   ├── 10_historical_features.py
 │   ├── 11_statistical_robustness.py
-│   ├── 12_prepare_manual_audit.py       
-│   ├── 13_analyze_manual_audit.py       
+│   ├── 12_prepare_manual_audit.py
+│   ├── 13_analyze_manual_audit.py
 │   ├── 14_timing_sensitivity.py
-│   ├── 15_matching_coverage.py          
-│   └── 16_interpretation_review.py      
+│   ├── 15_matching_coverage.py
+│   ├── 16_interpretation_review.py
 │   ├── 17_collect_manual_audit_evidence.py
 │   ├── 18_finalize_manual_audit.py
 │   ├── 19_complete_audit_documentation.py
-│   └── 20_matching_coverage_sensitivity.py
-|   └── 21_ablation_study.py
+│   ├── 20_matching_coverage_sensitivity.py
+│   └── 21_ablation_study.py
 └── results/
-    ├── tables/                    # Core analysis and audit outputs
-    ├── figures/                   # Generated plots
-    ├── manual_audit/              # Manual-review worksheet and analysis
+    ├── tables/                       # Core analysis and audit outputs
+    ├── figures/                      # Generated plots
+    ├── manual_audit/                 # Manual-review worksheet and analysis
     ├── phase3/
     │   ├── ablation_baseline_results.csv
     │   ├── ablation_category_results.csv
     │   ├── ablation_signal_results.csv
     │   ├── ablation_fold_results.csv
-    │   └── ablation_fold_audit.csv                   # Sensitivity and interpretation outputs
-        │   ...
+    │   └── ablation_fold_audit.csv
+    └── ...
 
 ```
 
@@ -237,14 +237,10 @@ The **submitted Scripts 14 and 16 (verified together on the bundled data)** use 
 Recorded checkpoints:
 
 | Population | PRs | Code-changing PRs | Rate |
-
 |---|---:|---:|---:|
-
-| all_matched | 5725 | 4638 | 81.01% |
-
-| all_specs_pre_pr_history | 2234 | 1840 | 82.36% |
-
-| all_specs_consistent_pre_pr_history | 1906 | 1561 | 81.90% |
+| `all_matched` | 5,725 | 4,638 | 81.01% |
+| `all_specs_pre_pr_history` | 2,234 | 1,840 | 82.36% |
+| `all_specs_consistent_pre_pr_history` | 1,906 | 1,561 | 81.90% |
 
 42 comparisons; retain existing schema compatibility warning for Script 16.
 
@@ -309,34 +305,20 @@ The diagrams are maintained as separate figure artifacts or embedded in the Phas
 ## 13. Paper to Code
 
 | Paper result | Script | Artifact |
-
 |---|---|---|
-
-| Dataset | 01 | dataset_schema.txt |
-
-| Matching | 02 | spec_pr_match_audit.csv |
-
-| Table 2 | 04 | rq1_signal_frequencies.csv |
-
-| Table 3 | 05 | rq2_associations.csv |
-
-| Core figures | 05, 07 | results/figures/ |
-
-| Historical timing | 08 | historical_version_audit.csv |
-
-| Historical agreement | 10 | historical_feature_agreement.csv |
-
-| Bootstrap | 11 | rq2_robustness_results.csv |
-
-| Table 4 and signal timing | 14 | timing_sensitivity_populations.csv; timing_sensitivity_rq2.csv |
-
-| Coverage | 15 | matching_coverage_by_pr.csv |
-
-| Interpretation | 16 | interpretation_review.csv |
-
-| Manual audit | 12, 13, 17–19 | results/manual_audit/ |
-
-| Matching sensitivity | 20 | matching_coverage_sensitivity_rq2.csv |
+| Dataset | 01 | `dataset_schema.txt` |
+| Matching | 02 | `spec_pr_match_audit.csv` |
+| Table 2 | 04 | `rq1_signal_frequencies.csv` |
+| Table 3 | 05 | `rq2_associations.csv` |
+| Core figures | 05, 07 | `results/figures/` |
+| Historical timing | 08 | `historical_version_audit.csv` |
+| Historical agreement | 10 | `historical_feature_agreement.csv` |
+| Bootstrap | 11 | `rq2_robustness_results.csv` |
+| Table 4 and signal timing | 14 | `timing_sensitivity_populations.csv`; `timing_sensitivity_rq2.csv` |
+| Coverage | 15 | `matching_coverage_by_pr.csv` |
+| Interpretation | 16 | `interpretation_review.csv` |
+| Manual audit | 12, 13, 17–19 | `results/manual_audit/` |
+| Matching sensitivity | 20 | `matching_coverage_sensitivity_rq2.csv` |
 
 ## 14. Related work, validity, and interpretation boundaries
 
@@ -377,40 +359,40 @@ Before submission, independently verify:
 - The report includes inspected evidence, three white-box diagrams, Related Work comparison, four validity categories, conclusions, and future work.
 - Source-code reproduction is **tested**, not inferred from syntax checks alone.
 
-# 16. Ablation Study
+## 16. Ablation Study
 
 | Parameter | Configuration |
 |---|---|
-| Input | results/tables/rq2_pr_level_data.csv |
+| Input | `results/tables/rq2_pr_level_data.csv` |
 | Input generator | Script 05 |
-| Population | 5725 PRs |
-| Repositories| 576 | 
-| Features| 14 binary specification signals | 
-| Outcome	| code_changed, verified against touches_code | 
-| Model | L2-regularized logistic regression | 
-| Solver | lbfgs | 
-| Regularization parameter| C = 1.0 | 
-| Maximum iterations| 1,000 | 
-| Validation | StratifiedGroupKFold | 
-| Grouping | Repository name | 
-| Folds	| 5 | 
-| Random seed | 42 | 
-| Classification threshold | 0.5 | 
-| Configurations	| 19 | 
+| Population | 5,725 PRs |
+| Repositories | 576 |
+| Features | 14 binary specification signals |
+| Outcome | `code_changed`, verified against `touches_code` |
+| Model | L2-regularized logistic regression |
+| Solver | `lbfgs` |
+| Regularization parameter | `C = 1.0` |
+| Maximum iterations | 1,000 |
+| Validation | `StratifiedGroupKFold` |
+| Grouping | Repository name |
+| Folds | 5 |
+| Random seed | 42 |
+| Classification threshold | 0.5 |
+| Configurations | 19 |
 | Total fold evaluations | 95 |
 
-**checkpoints**
+**Checkpoints**
 
 | Measurement | Expected result |
 |---|---|
-| Ablation input PRs	| 5725 | 
-| Ablation repositories	| 576 | 
-| Ablation features	| 14 | 
-| Ablation configurations	| 19 | 
-| Repository-grouped folds	| 5 | 
-| Fold evaluations	| 95 | 
-| Category ablations	| 3 | 
-| Individual signal ablations	| 14 | 
+| Ablation input PRs | 5,725 |
+| Ablation repositories | 576 |
+| Ablation features | 14 |
+| Ablation configurations | 19 |
+| Repository-grouped folds | 5 |
+| Fold evaluations | 95 |
+| Category ablations | 3 |
+| Individual signal ablations | 14 |
 
 ## 17. Troubleshooting
 
